@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EstoqueFactory</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --text:#1a1a19;--text2:#6b6b68;--text3:#9b9b97;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-text:#0C447C;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --amber:#854F0B;--amber-bg:#FAEEDA;--amber-border:#FAC775;
+  --red:#A32D2D;--red-bg:#FCEBEB;--red-border:#F7C1C1;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#282825;--bg3:#323230;
+    --text:#f0efec;--text2:#a8a8a4;--text3:#6b6b68;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --blue-bg:#0c2d4f;--blue-text:#85B7EB;
+    --green-bg:#1a3008;--amber-bg:#3d2800;--amber-border:#854F0B;
+    --red-bg:#3d0f0f;--red-border:#791F1F;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);font-size:14px;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:420px;background:var(--bg);min-height:100vh;position:relative;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.active{display:flex}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:0.5px solid var(--border);background:var(--bg)}
+.topbar-title{font-size:15px;font-weight:600}
+.topbar-sub{font-size:11px;color:var(--text2)}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text2);padding:6px;border-radius:var(--radius);display:flex;align-items:center}
+.icon-btn:active{background:var(--bg2)}
+/* BOTTOM NAV */
+.bottomnav{display:flex;border-top:0.5px solid var(--border);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.bnav-btn{flex:1;padding:10px 2px 8px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:var(--text2);font-family:inherit}
+.bnav-btn.active{color:var(--blue)}
+.bnav-btn i{font-size:20px}
+/* SCROLL AREA */
+.tab-content{flex:1;overflow-y:auto;padding:14px 14px 0}
+/* CARDS */
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px}
+.card-np{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:0;margin-bottom:12px;overflow:hidden}
+.metric{background:var(--bg2);border-radius:var(--radius);padding:12px}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+/* BADGES */
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-ok{background:var(--green-bg);color:var(--green)}
+.badge-low{background:var(--amber-bg);color:var(--amber)}
+.badge-out{background:var(--red-bg);color:var(--red)}
+.badge-in{background:var(--blue-bg);color:var(--blue-text)}
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{text-align:left;font-size:11px;color:var(--text2);padding:0 6px 6px 0;border-bottom:0.5px solid var(--border);font-weight:500}
+td{padding:8px 6px 8px 0;border-bottom:0.5px solid var(--border);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+/* BUTTONS */
+.btn{width:100%;padding:12px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text);cursor:pointer;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-family:inherit}
+.btn:active{opacity:.8}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-blue-soft{background:var(--blue-bg);border-color:#B5D4F4;color:var(--blue-text)}
+.btn-red-soft{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.btn-danger{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+/* FORMS */
+label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);font-size:14px;background:var(--bg);color:var(--text);margin-bottom:12px;font-family:inherit;-webkit-appearance:none;appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+/* ALERT */
+.alert-bar{background:var(--amber-bg);border:0.5px solid var(--amber-border);border-radius:var(--radius);padding:9px 12px;font-size:12px;color:var(--amber);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+/* SECTION LABEL */
+.section-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.5px;margin-bottom:8px;margin-top:16px;text-transform:uppercase}
+/* PROG BAR */
+.prog-bar{height:5px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:99px}
+/* TAG */
+.tag{display:inline-block;background:var(--bg2);border-radius:var(--radius);padding:3px 8px;font-size:11px;color:var(--text2);margin:2px}
+/* COLOR DOT */
+.cdot{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:5px;border:1px solid rgba(128,128,128,0.3);flex-shrink:0}
+/* LOGIN */
+.login-wrap{padding:40px 24px 20px;text-align:center}
+.login-icon{width:52px;height:52px;border-radius:var(--radius-lg);background:var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:20px 0}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:background .15s}
+.dot.filled{background:var(--blue);border-color:var(--blue)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto}
+.pin-key{padding:17px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg2);font-size:22px;font-weight:500;cursor:pointer;text-align:center;color:var(--text);font-family:inherit;user-select:none}
+.pin-key:active{background:var(--bg3)}
+/* OVERLAY */
+.overlay{background:rgba(0,0,0,0.45);padding:20px 16px;display:none;align-items:flex-start;justify-content:center;position:fixed;inset:0;z-index:100;overflow-y:auto}
+.overlay.open{display:flex}
+.overlay-box{background:var(--bg);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:380px;margin:auto}
+.overlay-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.close-x{background:none;border:none;cursor:pointer;color:var(--text2);font-size:22px;line-height:1;padding:0}
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius);padding:10px 18px;font-size:13px;display:flex;align-items:center;gap:8px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,0.12)}
+.toast.show{opacity:1}
+/* COR ROW */
+.cor-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.cor-row:last-child{border-bottom:none}
+/* RESULT */
+.mat-card{border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.mat-card-head{padding:10px 12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;background:var(--bg2)}
+.mat-card-body{padding:10px 12px}
+.mat-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.mat-row:last-child{border-bottom:none}
+.resumo-box{background:var(--bg2);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+/* PRODUTO CARD TABLE */
+.prod-table td{white-space:normal;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-icon"><i class="ti ti-package" style="font-size:28px;color:#fff"></i></div>
+    <div style="font-size:20px;font-weight:700;margin-bottom:4px">EstoqueFactory</div>
+    <div style="font-size:13px;color:var(--text2)">Selecione seu perfil e digite o PIN</div>
+  </div>
+  <div style="padding:0 24px 30px">
+    <div id="login-gerentes" style="display:flex;gap:10px;margin-bottom:24px"></div>
+    <div id="pin-error" style="display:none;color:var(--red);font-size:13px;text-align:center;margin-bottom:10px">PIN incorreto. Tente novamente.</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="dot" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+    </div>
+    <div class="pin-pad">
+      <div class="pin-key" onclick="pinKey('1')">1</div><div class="pin-key" onclick="pinKey('2')">2</div><div class="pin-key" onclick="pinKey('3')">3</div>
+      <div class="pin-key" onclick="pinKey('4')">4</div><div class="pin-key" onclick="pinKey('5')">5</div><div class="pin-key" onclick="pinKey('6')">6</div>
+      <div class="pin-key" onclick="pinKey('7')">7</div><div class="pin-key" onclick="pinKey('8')">8</div><div class="pin-key" onclick="pinKey('9')">9</div>
+      <div class="pin-key" onclick="pinClear()"><i class="ti ti-backspace" style="font-size:22px"></i></div>
+      <div class="pin-key" onclick="pinKey('0')">0</div>
+      <div class="pin-key" onclick="pinDel()"><i class="ti ti-arrow-back-up" style="font-size:22px"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="screen-main" class="screen">
+  <div class="topbar">
+    <div><div class="topbar-title" id="topbar-title">Painel</div><div class="topbar-sub" id="topbar-user"></div></div>
+    <div style="display:flex;gap:4px">
+      <button class="icon-btn" onclick="openNotif()" aria-label="alertas"><i class="ti ti-bell" style="font-size:22px"></i></button>
+      <button class="icon-btn" onclick="doLogout()" aria-label="sair"><i class="ti ti-logout" style="font-size:22px"></i></button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-dashboard">
+    <div id="alertas-dash"></div>
+    <div class="grid2" id="metrics-dash"></div>
+    <div class="section-label">Materiais críticos</div>
+    <div class="card" id="criticos-list"></div>
+    <div class="section-label">Últimas movimentações</div>
+    <div class="card-np">
+      <table style="margin:0"><thead><tr>
+        <th style="padding:10px 6px 6px 14px;width:26%">Data</th><th style="width:44%">Material</th><th style="width:30%">Qtd</th>
+      </tr></thead><tbody id="mov-dash-body"></tbody></table>
+    </div>
+    <div style="height:14px"></div>
+  </div>
+
+  <div class="tab-content" id="tab-insumos" style="display:none">
+    <input type="text" placeholder="Buscar material..." id="busca" oninput="renderInsumos()" style="margin-bottom:8px">
+    <select id="filtro-status" onchange="renderInsumos()" style="margin-bottom:12px">
+      <option value="">Todos os status</option><option value="ok">Normal</option><option value="low">Baixo</option><option value="out">Zerado</option>
+    </select>
+    <div class="card-np" style="margin-bottom:12px">
+      <table><thead><tr>
+        <th style="padding:10px 6px 6px 14px;width:38%">Material</th><th style="width:26%">Estoque</th><th style="width:22%">Status</th><th style="width:14%"></th>
+      </tr></thead><tbody id="insumos-tbody"></tbody></table>
+    </div>
+    <button class="btn btn-primary" onclick="openOv('ov-add-insumo')"><i class="ti ti-plus"></i> Novo material</button>
+    <div style="height:14px"></div>
+  </div>
+
+  <div class="tab-content" id="tab-movimentos" style="display:none">
+    <div class="grid2" style="margin-bottom:14px">
+      <button class="btn btn-blue-soft" onclick="openOv('ov-entrada')"><i class="ti ti-arrow-down"></i> Entrada</button>
+      <button class="btn btn-red-soft" onclick="openOv('ov-saida')"><i class="ti ti-arrow-up"></i> Saída</button>
+    </div>
+    <div class="card-np">
+      <table><thead><tr>
+        <th style="padding:10px 6px 6px 14px;width:22%">Data</th><th style="width:36%">Material</th><th style="width:14%">Tipo</th><th style="width:28%">Qtd</th>
+      </tr></thead><tbody id="mov-tbody"></tbody></table>
+    </div>
+    <div style="height:14px"></div>
+  </div>
+
+  <div class="tab-content" id="tab-produtos" style="display:none">
+    <div id="produtos-list"></div>
+    <button class="btn btn-primary" onclick="openOv('ov-add-produto')"><i class="ti ti-plus"></i> Novo produto</button>
+    <div style="height:14px"></div>
+  </div>
+
+  <div class="tab-content" id="tab-calc" style="display:none">
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Escolha o produto, adicione as cores e quantidades para calcular o material exato.</div>
+    <div class="section-label">Produto</div>
+    <select id="calc-produto" onchange="onChangeProd()" style="margin-bottom:14px"></select>
+    <div class="section-label">Cores e quantidades</div>
+    <div class="card" style="margin-bottom:12px">
+      <div id="cores-lista"><div style="font-size:13px;color:var(--text2);padding:4px 0">Nenhuma cor adicionada ainda.</div></div>
+      <button class="btn" style="margin-top:10px;margin-bottom:0" onclick="openOv('ov-add-cor')"><i class="ti ti-plus"></i> Adicionar cor</button>
+    </div>
+    <button class="btn btn-primary" onclick="calcular()"><i class="ti ti-calculator"></i> Calcular materiais</button>
+    <div id="resultado-calc" style="display:none">
+      <div class="section-label">Resumo</div>
+      <div id="resumo-div" class="resumo-box"></div>
+      <div class="section-label">Materiais com variação de cor</div>
+      <div id="resultado-cores"></div>
+      <div class="section-label">Materiais sem variação de cor</div>
+      <div id="resultado-fixos"></div>
+      <div class="section-label">Total geral</div>
+      <div id="resultado-totais"></div>
+    </div>
+    <div style="height:14px"></div>
+  </div>
+
+  <div class="tab-content" id="tab-config" style="display:none">
+    <div class="section-label">Gerentes</div>
+    <div id="gerentes-config"></div>
+    <div class="section-label" style="margin-top:20px">Alterar PIN</div>
+    <div class="card">
+      <div style="margin-bottom:10px"><label>Gerente</label><select id="cfg-ger-sel" style="margin-bottom:0"></select></div>
+      <div style="margin-bottom:10px"><label>Novo PIN (4 dígitos)</label><input type="password" id="cfg-novo-pin" maxlength="4" placeholder="••••" inputmode="numeric" style="margin-bottom:0"></div>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="alterarPin()"><i class="ti ti-check"></i> Salvar PIN</button>
+    </div>
+    <div class="section-label" style="margin-top:20px">Conta</div>
+    <button class="btn btn-danger" onclick="doLogout()"><i class="ti ti-logout"></i> Sair da conta</button>
+    <div style="height:14px"></div>
+  </div>
+
+  <div class="bottomnav">
+    <button class="bnav-btn" id="bn-dashboard" onclick="goTab('dashboard')"><i class="ti ti-layout-dashboard"></i>Painel</button>
+    <button class="bnav-btn" id="bn-insumos" onclick="goTab('insumos')"><i class="ti ti-box"></i>Materiais</button>
+    <button class="bnav-btn" id="bn-movimentos" onclick="goTab('movimentos')"><i class="ti ti-arrows-exchange"></i>Movimentos</button>
+    <button class="bnav-btn" id="bn-produtos" onclick="goTab('produtos')"><i class="ti ti-backpack"></i>Produtos</button>
+    <button class="bnav-btn" id="bn-calc" onclick="goTab('calc')"><i class="ti ti-calculator"></i>Calcular</button>
+    <button class="bnav-btn" id="bn-config" onclick="goTab('config')"><i class="ti ti-settings"></i>Config.</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"><i class="ti ti-circle-check" style="color:var(--green);font-size:16px"></i><span id="toast-msg"></span></div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="ov-add-insumo">
+  <div class="overlay-box">
+    <div class="overlay-title">Novo material <button class="close-x" onclick="closeOv('ov-add-insumo')"><i class="ti ti-x"></i></button></div>
+    <label>Nome</label><input id="ni-nome" placeholder="Ex: Nylon 600 Colorido">
+    <label>Unidade</label><select id="ni-unid"><option>metros</option><option>unidades</option><option>cm</option><option>gramas</option><option>kg</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Estoque inicial</label><input id="ni-estoque" type="number" value="0" min="0" step="0.01"></div>
+      <div><label>Mínimo</label><input id="ni-min" type="number" value="5" min="0" step="0.01"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addInsumo()"><i class="ti ti-check"></i> Salvar</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-entrada">
+  <div class="overlay-box">
+    <div class="overlay-title">Entrada de estoque <button class="close-x" onclick="closeOv('ov-entrada')"><i class="ti ti-x"></i></button></div>
+    <label>Material</label><select id="ent-ins" style="margin-bottom:12px"></select>
+    <label>Quantidade</label><input id="ent-qtd" type="number" value="1" min="0.01" step="0.01">
+    <label>Observação</label><input id="ent-obs" placeholder="Fornecedor, NF...">
+    <button class="btn btn-primary" onclick="registrarEntrada()"><i class="ti ti-arrow-down"></i> Registrar entrada</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-saida">
+  <div class="overlay-box">
+    <div class="overlay-title">Saída / Produção <button class="close-x" onclick="closeOv('ov-saida')"><i class="ti ti-x"></i></button></div>
+    <label>Tipo</label>
+    <select id="saida-tipo" onchange="toggleSaida()" style="margin-bottom:12px">
+      <option value="producao">Baixa por produção (automático)</option>
+      <option value="manual">Baixa manual de material</option>
+    </select>
+    <div id="saida-prod-bloco">
+      <label>Produto</label><select id="saida-prod" onchange="previewProd()" style="margin-bottom:12px"></select>
+      <label>Quantidade produzida</label><input id="saida-qtd-prod" type="number" value="1" min="1" oninput="previewProd()">
+      <div id="saida-preview" style="background:var(--bg2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--text2);margin-bottom:12px"></div>
+    </div>
+    <div id="saida-manual-bloco" style="display:none">
+      <label>Material</label><select id="saida-ins" style="margin-bottom:12px"></select>
+      <label>Quantidade</label><input id="saida-qtd-man" type="number" value="1" min="0.01" step="0.01">
+      <label>Motivo</label><input id="saida-motivo" placeholder="perda, amostra...">
+    </div>
+    <button class="btn btn-primary" onclick="registrarSaida()"><i class="ti ti-arrow-up"></i> Registrar saída</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-ajuste">
+  <div class="overlay-box">
+    <div class="overlay-title">Ajustar estoque <button class="close-x" onclick="closeOv('ov-ajuste')"><i class="ti ti-x"></i></button></div>
+    <div id="ajuste-info" style="font-size:13px;margin-bottom:12px;color:var(--text2)"></div>
+    <label>Novo estoque</label><input id="ajuste-val" type="number" min="0" step="0.01">
+    <label>Novo mínimo</label><input id="ajuste-min" type="number" min="0" step="0.01">
+    <label>Motivo</label><input id="ajuste-motivo" placeholder="inventário físico, correção...">
+    <button class="btn btn-primary" onclick="confirmarAjuste()"><i class="ti ti-check"></i> Confirmar ajuste</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-notif">
+  <div class="overlay-box">
+    <div class="overlay-title">Alertas de estoque <button class="close-x" onclick="closeOv('ov-notif')"><i class="ti ti-x"></i></button></div>
+    <div id="notif-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-add-produto">
+  <div class="overlay-box">
+    <div class="overlay-title">Novo produto <button class="close-x" onclick="closeOv('ov-add-produto')"><i class="ti ti-x"></i></button></div>
+    <label>Nome do produto</label><input id="np-nome" placeholder="Ex: Bolsa Escolar">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Emoji</label><input id="np-emoji" placeholder="🎒" maxlength="2"></div>
+      <div><label>Cor do card</label><input type="color" id="np-cor" value="#185FA5" style="height:44px;padding:4px 6px;cursor:pointer"></div>
+    </div>
+    <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text2);margin-top:4px">MATERIAIS POR UNIDADE PRODUZIDA</div>
+    <div id="np-receita-linhas"></div>
+    <button class="btn" style="margin-bottom:14px" onclick="npAddLinha()"><i class="ti ti-plus"></i> Adicionar material</button>
+    <button class="btn btn-primary" onclick="salvarProduto()"><i class="ti ti-check"></i> Salvar produto</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-edit-produto">
+  <div class="overlay-box">
+    <div class="overlay-title">Editar produto <button class="close-x" onclick="closeOv('ov-edit-produto')"><i class="ti ti-x"></i></button></div>
+    <label>Nome do produto</label><input id="ep-nome" placeholder="Ex: Bolsa Escolar">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Emoji</label><input id="ep-emoji" placeholder="🎒" maxlength="2"></div>
+      <div><label>Cor do card</label><input type="color" id="ep-cor" value="#185FA5" style="height:44px;padding:4px 6px;cursor:pointer"></div>
+    </div>
+    <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text2);margin-top:4px">MATERIAIS POR UNIDADE PRODUZIDA</div>
+    <div id="ep-receita-linhas"></div>
+    <button class="btn" style="margin-bottom:14px" onclick="epAddLinha()"><i class="ti ti-plus"></i> Adicionar material</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="btn btn-danger" onclick="excluirProduto()"><i class="ti ti-trash"></i> Excluir</button>
+      <button class="btn btn-primary" onclick="salvarEdicaoProduto()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+
+  <div class="overlay-box">
+    <div class="overlay-title">Adicionar cor <button class="close-x" onclick="closeOv('ov-add-cor')"><i class="ti ti-x"></i></button></div>
+    <label>Nome da cor</label><input id="cor-nome" placeholder="Ex: Azul Royal, Rosa Bebê...">
+    <label>Cor visual</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" id="cor-picker"></div>
+    <input type="color" id="cor-hex" value="#185FA5" style="height:44px;padding:4px 8px;cursor:pointer;margin-bottom:12px">
+    <label>Quantidade de unidades desta cor</label>
+    <input id="cor-qtd" type="number" value="10" min="1">
+    <button class="btn btn-primary" onclick="addCor()"><i class="ti ti-plus"></i> Adicionar cor</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const LS={
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+const KEYS={ger:'ef_gerentes',ins:'ef_insumos',prod:'ef_produtos',mov:'ef_movimentos'};
+
+const DEF_GER=[
+  {id:1,nome:'Ana',iniciais:'AN',cor:'#185FA5',pin:'1234'},
+  {id:2,nome:'Carlos',iniciais:'CA',cor:'#0F6E56',pin:'5678'}
+];
+const DEF_INS=[
+  {id:1,nome:'Nylon 600 Colorido',unid:'metros',estoque:0,minimo:5},
+  {id:2,nome:'Nylon 600 Branco',unid:'metros',estoque:0,minimo:5},
+  {id:3,nome:'Cetim',unid:'metros',estoque:0,minimo:5},
+  {id:4,nome:'Zíper',unid:'cm',estoque:0,minimo:100},
+  {id:5,nome:'Curso',unid:'unidades',estoque:0,minimo:10},
+  {id:6,nome:'Alça',unid:'metros',estoque:0,minimo:5},
+  {id:7,nome:'Regulador',unid:'unidades',estoque:0,minimo:10},
+  {id:8,nome:'Vivo',unid:'gramas',estoque:0,minimo:500},
+];
+const DEF_PROD=[
+  {id:1,nome:'Mochila',emoji:'🎒',receita:[
+    {insId:1,qtd:0.10,temCor:true,matNome:'Nylon 600 Colorido'},
+    {insId:2,qtd:1/15,temCor:false,matNome:'Nylon 600 Branco'},
+    {insId:3,qtd:1/15,temCor:false,matNome:'Cetim'},
+    {insId:4,qtd:35,temCor:true,matNome:'Zíper'},
+    {insId:5,qtd:1,temCor:false,matNome:'Curso'},
+    {insId:6,qtd:1.4,temCor:true,matNome:'Alça'},
+    {insId:7,qtd:2,temCor:false,matNome:'Regulador'},
+    {insId:8,qtd:280,temCor:true,matNome:'Vivo'},
+  ]},
+  {id:2,nome:'Maleta',emoji:'💼',receita:[
+    {insId:1,qtd:0.10,temCor:true,matNome:'Nylon 600 Colorido'},
+    {insId:2,qtd:1/21,temCor:false,matNome:'Nylon 600 Branco'},
+    {insId:3,qtd:1/21,temCor:false,matNome:'Cetim'},
+    {insId:4,qtd:35,temCor:true,matNome:'Zíper'},
+    {insId:5,qtd:1,temCor:false,matNome:'Curso'},
+    {insId:6,qtd:0.68,temCor:true,matNome:'Alça'},
+    {insId:8,qtd:190,temCor:true,matNome:'Vivo'},
+  ]},
+  {id:3,nome:'Maleta Slim',emoji:'🗂️',receita:[
+    {insId:1,qtd:0.10,temCor:true,matNome:'Nylon 600 Colorido'},
+    {insId:2,qtd:1/21,temCor:false,matNome:'Nylon 600 Branco'},
+    {insId:3,qtd:1/21,temCor:false,matNome:'Cetim'},
+    {insId:4,qtd:35,temCor:true,matNome:'Zíper'},
+    {insId:5,qtd:1,temCor:false,matNome:'Curso'},
+    {insId:6,qtd:0.34,temCor:true,matNome:'Alça'},
+    {insId:8,qtd:180,temCor:true,matNome:'Vivo'},
+  ]},
+  {id:4,nome:'Sacolinha',emoji:'👜',receita:[
+    {insId:1,qtd:0.10,temCor:true,matNome:'Nylon 600 Colorido'},
+    {insId:2,qtd:1/21,temCor:false,matNome:'Nylon 600 Branco'},
+    {insId:3,qtd:1/21,temCor:false,matNome:'Cetim'},
+    {insId:4,qtd:30,temCor:true,matNome:'Zíper'},
+    {insId:5,qtd:1,temCor:false,matNome:'Curso'},
+    {insId:6,qtd:0.68,temCor:true,matNome:'Alça'},
+  ]},
+];
+const CORES_PRESET=['#E24B4A','#185FA5','#3B6D11','#EF9F27','#D4537E','#534AB7','#1D9E75','#D85A30','#F0997B','#85B7EB','#888780','#eeeeee'];
+
+let gerentes,insumos,produtos,movimentos;
+let currentUser=null,pinBuffer='',ajusteTarget=null,calcCores=[];
+let selectedGerenteId=null;
+let nextInsId,nextProdId;
+
+function init(){
+  gerentes=LS.get(KEYS.ger)||DEF_GER;
+  insumos=LS.get(KEYS.ins)||JSON.parse(JSON.stringify(DEF_INS));
+  produtos=LS.get(KEYS.prod)||JSON.parse(JSON.stringify(DEF_PROD));
+  movimentos=LS.get(KEYS.mov)||[];
+  nextInsId=insumos.length?Math.max(...insumos.map(i=>i.id))+1:9;
+  nextProdId=produtos.length?Math.max(...produtos.map(p=>p.id))+1:5;
+  renderLoginGerentes();
+}
+
+function renderLoginGerentes(){
+  document.getElementById('login-gerentes').innerHTML=gerentes.map(g=>`
+    <button onclick="selectGerente(${g.id})" id="gbtn-${g.id}" style="flex:1;padding:14px 8px;border-radius:var(--radius-lg);border:0.5px solid var(--border);background:var(--bg2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit">
+      <div style="width:44px;height:44px;border-radius:50%;background:${g.cor};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff">${g.iniciais}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text)">${g.nome}</div>
+    </button>`).join('');
+}
+
+function selectGerente(id){
+  selectedGerenteId=id;pinBuffer='';updateDots();
+  document.getElementById('pin-error').style.display='none';
+  document.querySelectorAll('[id^=gbtn-]').forEach(b=>{b.style.border='0.5px solid var(--border)';b.style.background='var(--bg2)';});
+  const btn=document.getElementById('gbtn-'+id);
+  if(btn){btn.style.border='2px solid var(--blue)';btn.style.background='var(--blue-bg)';}
+}
+function pinKey(k){if(!selectedGerenteId){toast('Selecione um gerente primeiro');return;}if(pinBuffer.length>=4)return;pinBuffer+=k;updateDots();if(pinBuffer.length===4)setTimeout(checkPin,150);}
+function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updateDots();}
+function pinClear(){pinBuffer='';updateDots();}
+function updateDots(){for(let i=0;i<4;i++){const d=document.getElementById('d'+i);if(d)d.className='dot'+(i<pinBuffer.length?' filled':'');}}
+function checkPin(){
+  const g=gerentes.find(x=>x.id===selectedGerenteId);
+  if(g&&pinBuffer===g.pin){
+    currentUser=g;
+    document.getElementById('topbar-user').textContent='Olá, '+g.nome;
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-main').classList.add('active');
+    const s=document.getElementById('cfg-ger-sel');
+    if(s)s.innerHTML=gerentes.map(x=>`<option value="${x.id}">${x.nome}</option>`).join('');
+    goTab('dashboard');
+  } else {document.getElementById('pin-error').style.display='block';pinBuffer='';updateDots();}
+}
+function doLogout(){
+  currentUser=null;selectedGerenteId=null;pinBuffer='';updateDots();
+  document.getElementById('pin-error').style.display='none';
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  document.querySelectorAll('[id^=gbtn-]').forEach(b=>{b.style.border='0.5px solid var(--border)';b.style.background='var(--bg2)';});
+}
+
+const TABS=['dashboard','insumos','movimentos','produtos','calc','config'];
+const TITLES={dashboard:'Painel',insumos:'Materiais',movimentos:'Movimentos',produtos:'Produtos',calc:'Calculadora',config:'Configurações'};
+function goTab(t){
+  TABS.forEach(x=>{
+    const el=document.getElementById('tab-'+x);if(el)el.style.display=x===t?'block':'none';
+    const bn=document.getElementById('bn-'+x);if(bn)bn.className='bnav-btn'+(x===t?' active':'');
+  });
+  document.getElementById('topbar-title').textContent=TITLES[t]||t;
+  if(t==='dashboard')renderDash();
+  if(t==='insumos')renderInsumos();
+  if(t==='movimentos')renderMovimentos();
+  if(t==='produtos')renderProdutos();
+  if(t==='calc')renderCalc();
+  if(t==='config')renderConfigGerentes();
+}
+
+function getIns(id){return insumos.find(i=>i.id===id);}
+function r2(n){return Math.round(n*100)/100;}
+function fmt(n){return r2(n).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function stStatus(ins){if(ins.estoque<=0)return'out';if(ins.estoque<ins.minimo)return'low';return'ok';}
+function badgeHtml(ins){const s=stStatus(ins);return s==='out'?'<span class="badge badge-out">Zerado</span>':s==='low'?'<span class="badge badge-low">Baixo</span>':'<span class="badge badge-ok">Normal</span>';}
+function today(){return new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-');}
+
+function renderDash(){
+  const criticos=insumos.filter(i=>stStatus(i)!=='ok');
+  document.getElementById('alertas-dash').innerHTML=criticos.slice(0,2).map(i=>`<div class="alert-bar"><i class="ti ti-alert-triangle"></i> <b>${i.nome}</b>: ${stStatus(i)==='out'?'sem estoque':'abaixo do mínimo'}</div>`).join('');
+  document.getElementById('metrics-dash').innerHTML=`
+    <div class="metric"><div class="metric-label">Materiais</div><div class="metric-val">${insumos.length}</div></div>
+    <div class="metric"><div class="metric-label">Alertas</div><div class="metric-val" style="color:${criticos.length>0?'var(--red)':'var(--green)'}">${criticos.length}</div></div>`;
+  document.getElementById('criticos-list').innerHTML=criticos.length?criticos.map(i=>`
+    <div style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:13px">${i.nome}</span>${badgeHtml(i)}</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,i.minimo>0?Math.round(i.estoque/i.minimo*100):0)}%;background:${stStatus(i)==='out'?'#E24B4A':'#EF9F27'}"></div></div>
+      <div style="font-size:11px;color:var(--text2);margin-top:2px">${fmt(i.estoque)} / ${fmt(i.minimo)} ${i.unid}</div>
+    </div>`).join(''):'<div style="font-size:13px;color:var(--text2);padding:4px 0">Tudo em ordem! Nenhum alerta.</div>';
+  document.getElementById('mov-dash-body').innerHTML=movimentos.length?[...movimentos].reverse().slice(0,6).map(m=>{
+    const ins=getIns(m.insId);
+    return`<tr><td style="color:var(--text2);padding-left:14px">${m.data.slice(5)}</td><td>${ins?ins.nome.split(' ').slice(0,2).join(' '):'—'}</td><td><span class="badge ${m.tipo==='entrada'?'badge-in':'badge-out'}">${m.tipo==='entrada'?'+':'-'}${fmt(m.qtd)}</span></td></tr>`;
+  }).join(''):'<tr><td colspan="3" style="color:var(--text2);text-align:center;padding:14px;padding-left:14px">Sem movimentações ainda</td></tr>';
+}
+
+function renderInsumos(){
+  const busca=(document.getElementById('busca').value||'').toLowerCase();
+  const fs=document.getElementById('filtro-status').value;
+  const filtered=insumos.filter(i=>(!busca||i.nome.toLowerCase().includes(busca))&&(!fs||stStatus(i)===fs));
+  document.getElementById('insumos-tbody').innerHTML=filtered.map(i=>`
+    <tr>
+      <td style="padding-left:14px;font-weight:500;white-space:normal;line-height:1.4">${i.nome}</td>
+      <td>${fmt(i.estoque)} ${i.unid}</td>
+      <td>${badgeHtml(i)}</td>
+      <td><button onclick="openAjuste(${i.id})" style="padding:5px 9px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;cursor:pointer;color:var(--text)"><i class="ti ti-edit" style="font-size:14px"></i></button></td>
+    </tr>`).join('');
+}
+
+function renderMovimentos(){
+  document.getElementById('mov-tbody').innerHTML=movimentos.length?[...movimentos].reverse().slice(0,50).map(m=>{
+    const ins=getIns(m.insId);
+    return`<tr>
+      <td style="padding-left:14px;color:var(--text2)">${m.data.slice(5)}</td>
+      <td style="white-space:normal;line-height:1.4">${ins?ins.nome.split(' ').slice(0,2).join(' '):'—'}</td>
+      <td><span class="badge ${m.tipo==='entrada'?'badge-in':'badge-out'}" style="font-size:10px">${m.tipo==='entrada'?'ent':'saí'}</span></td>
+      <td>${m.tipo==='entrada'?'+':'-'}${fmt(m.qtd)} ${ins?ins.unid:''}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="4" style="color:var(--text2);text-align:center;padding:14px;padding-left:14px">Sem movimentações ainda</td></tr>';
+}
+
+function renderProdutos(){
+  document.getElementById('produtos-list').innerHTML=produtos.map(p=>`
+    <div class="card" style="margin-bottom:12px;border-left:3px solid ${p.cor||'var(--blue)'}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px">${p.emoji||'📦'}</span>
+          <span style="font-weight:600;font-size:15px">${p.nome}</span>
+        </div>
+        <button onclick="abrirEdicao(${p.id})" style="padding:5px 9px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;cursor:pointer;color:var(--text2)"><i class="ti ti-edit" style="font-size:15px"></i></button>
+      </div>
+      <table class="prod-table" style="font-size:12px">
+        <thead><tr><th style="width:40%">Material</th><th style="width:28%">Qtd/un</th><th style="width:18%">Unid.</th><th style="width:14%">Cor?</th></tr></thead>
+        <tbody>${p.receita.map(r=>{
+          const ins=getIns(r.insId);if(!ins)return'';
+          return`<tr><td>${r.matNome||ins.nome}</td><td style="font-weight:600">${fmt(r2(r.qtd))}</td><td style="color:var(--text2)">${r.unidExib||ins.unid}</td><td>${r.temCor?'<span class="badge badge-in" style="font-size:10px">sim</span>':'<span style="font-size:11px;color:var(--text2)">não</span>'}</td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`).join('')+'<div style="height:4px"></div>';
+}
+
+let editProdutoId=null;
+
+function openOv(id){
+  if(id==='ov-entrada'||id==='ov-saida'){
+    const opts=insumos.map(i=>`<option value="${i.id}">${i.nome} (${fmt(i.estoque)} ${i.unid})</option>`).join('');
+    if(id==='ov-entrada')document.getElementById('ent-ins').innerHTML=opts;
+    if(id==='ov-saida'){
+      document.getElementById('saida-ins').innerHTML=opts;
+      document.getElementById('saida-prod').innerHTML=produtos.map(p=>`<option value="${p.id}">${p.emoji||'📦'} ${p.nome}</option>`).join('');
+      previewProd();
+    }
+  }
+  if(id==='ov-add-cor')renderCorPicker();
+  if(id==='ov-add-produto'){
+    document.getElementById('np-nome').value='';
+    document.getElementById('np-emoji').value='';
+    document.getElementById('np-cor').value='#185FA5';
+    document.getElementById('np-receita-linhas').innerHTML='';
+    npAddLinha();
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function npAddLinha(){
+  const div=document.getElementById('np-receita-linhas');
+  const opts=insumos.map(i=>`<option value="${i.id}">${i.nome}</option>`).join('');
+  const row=document.createElement('div');
+  row.style.cssText='border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px';
+  row.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px;align-items:center">
+      <select style="margin-bottom:0">${opts}</select>
+      <button onclick="this.closest('div[style*=border]').remove()" style="background:none;border:none;cursor:pointer;color:var(--text2);padding:4px"><i class="ti ti-trash" style="font-size:16px"></i></button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+      <div><label style="margin-bottom:2px">Quantidade</label><input type="number" class="np-qtd" value="1" min="0.001" step="0.001" style="margin-bottom:0"></div>
+      <div><label style="margin-bottom:2px">Unidade exibida</label><select class="np-unid" style="margin-bottom:0"><option>metros</option><option>cm</option><option>gramas</option><option>kg</option><option>unidades</option></select></div>
+      <div><label style="margin-bottom:2px">Varia cor?</label><select class="np-cor" style="margin-bottom:0"><option value="1">Sim</option><option value="0">Não</option></select></div>
+    </div>
+    <div><label style="margin-bottom:2px">Nome exibido (opcional)</label><input class="np-matnom" placeholder="Ex: Nylon Colorido" style="margin-bottom:0"></div>`;
+  div.appendChild(row);
+}
+
+function salvarProduto(){
+  const nome=document.getElementById('np-nome').value.trim();
+  if(!nome){toast('Preencha o nome do produto');return;}
+  const linhas=document.getElementById('np-receita-linhas').querySelectorAll('div[style*=border]');
+  const receita=[];
+  linhas.forEach(row=>{
+    const sel=row.querySelector('select');
+    const qtd=row.querySelector('.np-qtd');
+    const unid=row.querySelector('.np-unid');
+    const temCor=row.querySelector('.np-cor');
+    const matNom=row.querySelector('.np-matnom');
+    if(!sel||!qtd)return;
+    const ins=getIns(Number(sel.value));
+    receita.push({insId:Number(sel.value),qtd:Number(qtd.value)||1,unidExib:unid?unid.value:(ins?ins.unid:''),temCor:temCor?temCor.value==='1':true,matNome:matNom&&matNom.value.trim()?matNom.value.trim():(ins?ins.nome:'')});
+  });
+  if(!receita.length){toast('Adicione ao menos um material');return;}
+  produtos.push({id:nextProdId++,nome,emoji:document.getElementById('np-emoji').value||'📦',cor:document.getElementById('np-cor').value,receita});
+  LS.set(KEYS.prod,produtos);
+  closeOv('ov-add-produto');
+  renderProdutos();
+  toast('Produto "'+nome+'" cadastrado!');
+}
+
+function abrirEdicao(id){
+  const p=produtos.find(x=>x.id===id);if(!p)return;
+  editProdutoId=id;
+  document.getElementById('ep-nome').value=p.nome;
+  document.getElementById('ep-emoji').value=p.emoji||'';
+  document.getElementById('ep-cor').value=p.cor||'#185FA5';
+  const div=document.getElementById('ep-receita-linhas');
+  div.innerHTML='';
+  p.receita.forEach(r=>epAddLinha(r));
+  document.getElementById('ov-edit-produto').classList.add('open');
+}
+
+function epAddLinha(r){
+  const div=document.getElementById('ep-receita-linhas');
+  const opts=insumos.map(i=>`<option value="${i.id}" ${r&&r.insId===i.id?'selected':''}>${i.nome}</option>`).join('');
+  const row=document.createElement('div');
+  row.style.cssText='border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px';
+  const unids=['metros','cm','gramas','kg','unidades'];
+  const selUnid=unids.map(u=>`<option ${r&&r.unidExib===u?'selected':''}>${u}</option>`).join('');
+  row.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px;align-items:center">
+      <select style="margin-bottom:0">${opts}</select>
+      <button onclick="this.closest('div[style*=border]').remove()" style="background:none;border:none;cursor:pointer;color:var(--text2);padding:4px"><i class="ti ti-trash" style="font-size:16px"></i></button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+      <div><label style="margin-bottom:2px">Quantidade</label><input type="number" class="ep-qtd" value="${r?r.qtd:1}" min="0.001" step="0.001" style="margin-bottom:0"></div>
+      <div><label style="margin-bottom:2px">Unidade exibida</label><select class="ep-unid" style="margin-bottom:0">${selUnid}</select></div>
+      <div><label style="margin-bottom:2px">Varia cor?</label><select class="ep-cor" style="margin-bottom:0"><option value="1" ${r&&r.temCor?'selected':''}>Sim</option><option value="0" ${r&&!r.temCor?'selected':''}>Não</option></select></div>
+    </div>
+    <div><label style="margin-bottom:2px">Nome exibido</label><input class="ep-matnom" value="${r?r.matNome||'':''}" placeholder="Ex: Nylon Colorido" style="margin-bottom:0"></div>`;
+  div.appendChild(row);
+}
+
+function salvarEdicaoProduto(){
+  const p=produtos.find(x=>x.id===editProdutoId);if(!p)return;
+  const nome=document.getElementById('ep-nome').value.trim();
+  if(!nome){toast('Preencha o nome');return;}
+  const linhas=document.getElementById('ep-receita-linhas').querySelectorAll('div[style*=border]');
+  const receita=[];
+  linhas.forEach(row=>{
+    const sel=row.querySelector('select');
+    const qtd=row.querySelector('.ep-qtd');
+    const unid=row.querySelector('.ep-unid');
+    const temCor=row.querySelector('.ep-cor');
+    const matNom=row.querySelector('.ep-matnom');
+    if(!sel||!qtd)return;
+    const ins=getIns(Number(sel.value));
+    receita.push({insId:Number(sel.value),qtd:Number(qtd.value)||1,unidExib:unid?unid.value:(ins?ins.unid:''),temCor:temCor?temCor.value==='1':true,matNome:matNom&&matNom.value.trim()?matNom.value.trim():(ins?ins.nome:'')});
+  });
+  if(!receita.length){toast('Adicione ao menos um material');return;}
+  p.nome=nome;p.emoji=document.getElementById('ep-emoji').value||'📦';p.cor=document.getElementById('ep-cor').value;p.receita=receita;
+  LS.set(KEYS.prod,produtos);
+  closeOv('ov-edit-produto');
+  renderProdutos();
+  toast('Produto atualizado!');
+}
+
+function excluirProduto(){
+  if(!confirm('Excluir este produto?'))return;
+  produtos=produtos.filter(x=>x.id!==editProdutoId);
+  LS.set(KEYS.prod,produtos);
+  closeOv('ov-edit-produto');
+  renderProdutos();
+  toast('Produto excluído.');
+}
+
+function renderConfigGerentes(){
+  document.getElementById('gerentes-config').innerHTML=gerentes.map(g=>`
+    <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <div style="width:42px;height:42px;border-radius:50%;background:${g.cor};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0">${g.iniciais}</div>
+      <div><div style="font-weight:600">${g.nome}</div><div style="font-size:12px;color:var(--text2)">PIN: ••••</div></div>
+    </div>`).join('');
+}
+
+function renderCalc(){
+  const sel=document.getElementById('calc-produto');
+  sel.innerHTML=produtos.map(p=>`<option value="${p.id}">${p.emoji||'📦'} ${p.nome}</option>`).join('');
+  calcCores=[];renderCoresList();
+  document.getElementById('resultado-calc').style.display='none';
+}
+function onChangeProd(){calcCores=[];renderCoresList();document.getElementById('resultado-calc').style.display='none';}
+function renderCoresList(){
+  const el=document.getElementById('cores-lista');
+  if(!calcCores.length){el.innerHTML='<div style="font-size:13px;color:var(--text2);padding:4px 0">Nenhuma cor adicionada ainda.</div>';return;}
+  el.innerHTML=calcCores.map((c,i)=>`
+    <div class="cor-row">
+      <span class="cdot" style="background:${c.hex};width:18px;height:18px"></span>
+      <span style="flex:1;font-size:13px;font-weight:500">${c.nome}</span>
+      <span style="font-size:13px;color:var(--text2);margin-right:8px">${c.qtd} un.</span>
+      <button onclick="removeCor(${i})" style="background:none;border:none;cursor:pointer;color:var(--text2);padding:4px"><i class="ti ti-trash" style="font-size:16px"></i></button>
+    </div>`).join('');
+}
+function removeCor(i){calcCores.splice(i,1);renderCoresList();document.getElementById('resultado-calc').style.display='none';}
+
+function renderCorPicker(){
+  const el=document.getElementById('cor-picker');if(!el)return;
+  el.innerHTML=CORES_PRESET.map(c=>`<div onclick="document.getElementById('cor-hex').value='${c}'" style="width:30px;height:30px;border-radius:50%;background:${c};border:2px solid ${c==='#eeeeee'?'#ccc':'transparent'};cursor:pointer"></div>`).join('');
+}
+
+function addCor(){
+  const nome=document.getElementById('cor-nome').value.trim();
+  const hex=document.getElementById('cor-hex').value;
+  const qtd=parseInt(document.getElementById('cor-qtd').value)||0;
+  if(!nome){toast('Informe o nome da cor');return;}
+  if(qtd<1){toast('Quantidade deve ser ao menos 1');return;}
+  calcCores.push({nome,hex,qtd});
+  document.getElementById('cor-nome').value='';document.getElementById('cor-qtd').value='10';
+  closeOv('ov-add-cor');renderCoresList();
+  document.getElementById('resultado-calc').style.display='none';
+  toast('Cor "'+nome+'" adicionada!');
+}
+
+function calcular(){
+  if(!calcCores.length){toast('Adicione pelo menos uma cor');return;}
+  const pid=Number(document.getElementById('calc-produto').value);
+  const prod=produtos.find(p=>p.id===pid);if(!prod)return;
+  const totalUn=calcCores.reduce((a,c)=>a+c.qtd,0);
+  function unidLabel(r){const ins=getIns(r.insId);return r.unidExib||(ins?ins.unid:'un');}
+
+  document.getElementById('resumo-div').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-weight:600">${prod.emoji||'📦'} ${prod.nome}</span>
+      <span style="font-size:20px;font-weight:700">${totalUn} un.</span>
+    </div>
+    <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:8px">${calcCores.map(c=>`<span><span class="cdot" style="background:${c.hex}"></span>${c.nome}: ${c.qtd}</span>`).join('')}</div>`;
+
+  const matCor=prod.receita.filter(r=>r.temCor);
+  const matFix=prod.receita.filter(r=>!r.temCor);
+
+  let htmlCores='';
+  calcCores.forEach(cor=>{
+    let linhas=matCor.map(r=>{
+      const ins=getIns(r.insId);if(!ins)return'';
+      const total=r2(r.qtd*cor.qtd);
+      return`<div class="mat-row"><span style="flex:1;white-space:normal;line-height:1.4;padding-right:8px">${r.matNome||ins.nome}</span><span style="font-weight:600;flex-shrink:0">${fmt(total)} ${unidLabel(r)}</span></div>`;
+    }).join('');
+    htmlCores+=`<div class="mat-card"><div class="mat-card-head"><span class="cdot" style="background:${cor.hex};width:16px;height:16px"></span>${cor.nome}<span style="margin-left:auto;font-size:12px;font-weight:400;color:var(--text2)">${cor.qtd} un.</span></div><div class="mat-card-body">${linhas}</div></div>`;
+  });
+
+  let htmlFix='';
+  if(matFix.length){
+    let linhas=matFix.map(r=>{
+      const ins=getIns(r.insId);if(!ins)return'';
+      const total=r2(r.qtd*totalUn);
+      return`<div class="mat-row"><span style="flex:1;white-space:normal;line-height:1.4;padding-right:8px">${r.matNome||ins.nome}</span><span style="font-weight:600;flex-shrink:0">${fmt(total)} ${unidLabel(r)}</span></div>`;
+    }).join('');
+    htmlFix=`<div class="mat-card"><div class="mat-card-head"><i class="ti ti-layers-intersect" style="font-size:15px"></i> Igual em todas as cores<span style="margin-left:auto;font-size:12px;font-weight:400;color:var(--text2)">${totalUn} un. total</span></div><div class="mat-card-body">${linhas}</div></div>`;
+  }
+
+  const totMap={};
+  prod.receita.forEach(r=>{
+    const ins=getIns(r.insId);if(!ins)return;
+    const key=r.insId+'|'+(r.unidExib||ins.unid);
+    const qtdTotal=r.temCor?calcCores.reduce((a,c)=>a+r2(r.qtd*c.qtd),0):r2(r.qtd*totalUn);
+    if(!totMap[key])totMap[key]={total:0,matNome:r.matNome||ins.nome,unid:unidLabel(r)};
+    totMap[key].total=r2(totMap[key].total+qtdTotal);
+  });
+  let htmlTot='<div class="mat-card"><div class="mat-card-body">';
+  Object.values(totMap).forEach(({total,matNome,unid})=>{
+    htmlTot+=`<div class="mat-row"><span style="flex:1;white-space:normal;line-height:1.4;padding-right:8px">${matNome}</span><span style="font-weight:600;flex-shrink:0">${fmt(total)} ${unid}</span></div>`;
+  });
+  htmlTot+='</div></div>';
+
+  document.getElementById('resultado-cores').innerHTML=htmlCores;
+  document.getElementById('resultado-fixos').innerHTML=htmlFix;
+  document.getElementById('resultado-totais').innerHTML=htmlTot;
+  document.getElementById('resultado-calc').style.display='block';
+}
+
+function addInsumo(){
+  const nome=document.getElementById('ni-nome').value.trim();if(!nome){toast('Preencha o nome');return;}
+  insumos.push({id:nextInsId++,nome,unid:document.getElementById('ni-unid').value,estoque:Number(document.getElementById('ni-estoque').value)||0,minimo:Number(document.getElementById('ni-min').value)||5});
+  LS.set(KEYS.ins,insumos);closeOv('ov-add-insumo');renderInsumos();toast('Material cadastrado!');
+}
+
+function registrarEntrada(){
+  const id=Number(document.getElementById('ent-ins').value),qtd=Number(document.getElementById('ent-qtd').value),obs=document.getElementById('ent-obs').value||'Entrada';
+  const ins=getIns(id);if(!ins||qtd<=0)return;
+  ins.estoque=r2(ins.estoque+qtd);
+  movimentos.push({data:today(),insId:id,tipo:'entrada',qtd,motivo:obs,saldo:ins.estoque,gerente:currentUser.nome});
+  LS.set(KEYS.ins,insumos);LS.set(KEYS.mov,movimentos);closeOv('ov-entrada');goTab('movimentos');toast('Entrada registrada!');
+}
+
+function toggleSaida(){
+  const t=document.getElementById('saida-tipo').value;
+  document.getElementById('saida-prod-bloco').style.display=t==='producao'?'':'none';
+  document.getElementById('saida-manual-bloco').style.display=t==='manual'?'':'none';
+}
+function previewProd(){
+  const pid=Number(document.getElementById('saida-prod').value),qtdP=Number(document.getElementById('saida-qtd-prod').value)||1;
+  const prod=produtos.find(p=>p.id===pid);if(!prod){document.getElementById('saida-preview').innerHTML='';return;}
+  document.getElementById('saida-preview').innerHTML=prod.receita.map(r=>{
+    const ins=getIns(r.insId);if(!ins)return'';
+    const nec=r2(r.qtd*qtdP),ok=ins.estoque>=nec;
+    return`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${r.matNome||ins.nome}</span><span style="color:${ok?'var(--green)':'var(--red)'};font-weight:600">${fmt(nec)} ${r.unidExib||ins.unid} ${ok?'✓':'⚠'}</span></div>`;
+  }).join('');
+}
+function registrarSaida(){
+  const tipo=document.getElementById('saida-tipo').value;
+  if(tipo==='producao'){
+    const pid=Number(document.getElementById('saida-prod').value),qtdP=Number(document.getElementById('saida-qtd-prod').value)||1;
+    const prod=produtos.find(p=>p.id===pid);if(!prod)return;
+    for(const r of prod.receita){const ins=getIns(r.insId);if(!ins)continue;const nec=r2(r.qtd*qtdP);ins.estoque=Math.max(0,r2(ins.estoque-nec));movimentos.push({data:today(),insId:ins.id,tipo:'saída',qtd:nec,motivo:'Produção: '+prod.emoji+' '+prod.nome+' ('+qtdP+'x)',saldo:ins.estoque,gerente:currentUser.nome});}
+    LS.set(KEYS.ins,insumos);LS.set(KEYS.mov,movimentos);closeOv('ov-saida');goTab('movimentos');toast('Produção registrada!');
+  } else {
+    const id=Number(document.getElementById('saida-ins').value),qtd=Number(document.getElementById('saida-qtd-man').value),motivo=document.getElementById('saida-motivo').value||'Baixa manual';
+    const ins=getIns(id);if(!ins||qtd<=0)return;
+    ins.estoque=Math.max(0,r2(ins.estoque-qtd));
+    movimentos.push({data:today(),insId:id,tipo:'saída',qtd,motivo,saldo:ins.estoque,gerente:currentUser.nome});
+    LS.set(KEYS.ins,insumos);LS.set(KEYS.mov,movimentos);closeOv('ov-saida');goTab('movimentos');toast('Saída registrada!');
+  }
+}
+
+function openAjuste(id){
+  const ins=getIns(id);if(!ins)return;ajusteTarget=id;
+  document.getElementById('ajuste-info').textContent=ins.nome+' — atual: '+fmt(ins.estoque)+' '+ins.unid;
+  document.getElementById('ajuste-val').value=ins.estoque;document.getElementById('ajuste-min').value=ins.minimo;document.getElementById('ajuste-motivo').value='';
+  openOv('ov-ajuste');
+}
+function confirmarAjuste(){
+  const ins=getIns(ajusteTarget);if(!ins)return;
+  const ne=Number(document.getElementById('ajuste-val').value),nm=Number(document.getElementById('ajuste-min').value),mot=document.getElementById('ajuste-motivo').value||'Ajuste';
+  movimentos.push({data:today(),insId:ins.id,tipo:'ajuste',qtd:r2(ne-ins.estoque),motivo:mot,saldo:ne,gerente:currentUser.nome});
+  ins.estoque=ne;ins.minimo=nm;LS.set(KEYS.ins,insumos);LS.set(KEYS.mov,movimentos);closeOv('ov-ajuste');renderInsumos();toast('Estoque atualizado!');
+}
+
+function openNotif(){
+  const criticos=insumos.filter(i=>stStatus(i)!=='ok');
+  document.getElementById('notif-body').innerHTML=criticos.length?criticos.map(i=>`
+    <div class="alert-bar" style="margin-bottom:8px"><i class="ti ti-alert-triangle"></i>
+      <div><div style="font-weight:600">${i.nome}</div><div style="font-size:11px">${fmt(i.estoque)} ${i.unid} / mín. ${fmt(i.minimo)} ${i.unid}</div></div>${badgeHtml(i)}
+    </div>`).join(''):'<div style="font-size:13px;color:var(--text2)">Nenhum alerta no momento.</div>';
+  openOv('ov-notif');
+}
+
+function alterarPin(){
+  const gid=Number(document.getElementById('cfg-ger-sel').value),novo=document.getElementById('cfg-novo-pin').value;
+  if(novo.length!==4||isNaN(Number(novo))){toast('PIN deve ter exatamente 4 números');return;}
+  const g=gerentes.find(x=>x.id===gid);if(!g)return;g.pin=novo;LS.set(KEYS.ger,gerentes);document.getElementById('cfg-novo-pin').value='';toast('PIN de '+g.nome+' atualizado!');
+}
+
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+init();
+</script>
+</body>
+</html>
